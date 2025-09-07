@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Matrix Effect</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #010a01;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        #intro {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.97);
+            color: #00ff41;
+            font-family: 'Fira Mono', 'Consolas', monospace;
+            font-size: 2.2em;
+            letter-spacing: 0.1em;
+            z-index: 2;
+            transition: opacity 1s;
+            text-shadow: 0 0 8px #00ff41, 0 0 16px #00ff41;
+            flex-direction: column;
+        }
+        #intro.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #intro .blink {
+            border-right: 0.15em solid #00ff41;
+            animation: blink 0.7s steps(1) infinite;
+            margin-left: 0.2em;
+        }
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+        #hack-lines {
+            font-size: 0.7em;
+            color: #00ff41;
+            font-family: 'Fira Mono', 'Consolas', monospace;
+            opacity: 0.7;
+            margin-top: 1.2em;
+            text-align: left;
+            width: 100%;
+            max-width: 600px;
+            white-space: pre;
+            text-shadow: 0 0 6px #00ff41;
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Users and IP addresses overlay -->
+    <div id="user-info" style="
+        position: absolute;
+        top: 20px;
+        left: 30px;
+        color: #00ff41;
+        font-family: 'Fira Mono', 'Consolas', monospace;
+        font-size: 1.2em;
+        z-index: 3;
+        text-shadow: 0 0 8px #00ff41;
+        background: rgba(0,0,0,0.5);
+        padding: 0.7em 1.2em;
+        border-radius: 8px;
+        pointer-events: none;
+    ">
+        <div><strong>User:</strong> Anonymous</div>
+        <div><strong>IP:</strong> 192.168.1.101</div>
+    </div>
+    
+    <div id="intro">
+        <span>Initializing hack<span class="blink"></span></span>
+        <div id="hack-lines"></div>
+    </div>
+    <canvas id="matrix"></canvas>
+    <script>
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas size
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        // Characters - Katakana, Latin, numbers
+        const chars = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズヅブプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+        const fontSize = 18;
+        const columns = () => Math.floor(canvas.width / fontSize);
+        let drops = [];
+
+        function initDrops() {
+            drops = [];
+            for (let x = 0; x < columns(); x++) {
+                drops[x] = Math.random() * canvas.height / fontSize | 0;
+            }
+        }
+        initDrops();
+        window.addEventListener('resize', initDrops);
+
+        function draw() {
+            ctx.fillStyle = 'rgba(1, 10, 1, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.font = fontSize + "px 'Fira Mono', 'Consolas', monospace";
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                // Brighter head
+                ctx.fillStyle = '#b6ffb6';
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                // Faded tail
+                ctx.fillStyle = '#00ff41';
+                ctx.fillText(text, i * fontSize, (drops[i] - 1) * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        // Hacky intro lines
+        const hackLines = [
+            "[ACCESS GRANTED] Connecting to mainframe...",
+            "Bypassing firewall...",
+            "Injecting payload...",
+            "Decrypting data...",
+            "Root privileges acquired.",
+            "Welcome, Operator."
+        ];
+        const hackLinesDiv = document.getElementById('hack-lines');
+        let lineIdx = 0;
+
+        function showNextLine() {
+            if (lineIdx < hackLines.length) {
+                hackLinesDiv.textContent += hackLines[lineIdx] + "\n";
+                lineIdx++;
+                setTimeout(showNextLine, 400 + Math.random() * 400);
+            }
+        }
+        setTimeout(showNextLine, 700);
+
+        // Intro logic
+        const intro = document.getElementById('intro');
+        setTimeout(() => {
+            intro.classList.add('hide');
+        }, 3500 + hackLines.length * 500); // Show intro for longer
+
+        setInterval(draw, 33); // ~30fps
+    </script>
+</body>
+</html>
